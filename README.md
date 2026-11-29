@@ -24,7 +24,7 @@ You need Node.js 22 or newer and a free MongoDB Atlas cluster.
 ```bash
 git clone https://github.com/adityapai05/leetpulse.git
 cd leetpulse
-npm ci
+npm i
 cp .env.example .env.local   # on Windows: copy .env.example .env.local
 # fill in .env.local (table below), then:
 npm run dev
