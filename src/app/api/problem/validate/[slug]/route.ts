@@ -10,6 +10,8 @@ import getUserModel from "@/models/Users";
 
 // FR-2.1: the only verdicts the app accepts from the AI
 const VALID_VERDICTS = ["Correct", "Incorrect", "Partially Correct"];
+// FR-2.2: largest submission sent to the AI
+const MAX_CODE_LENGTH = 20000;
 
 export async function POST(
   req: NextRequest,
@@ -29,8 +31,22 @@ export async function POST(
   // ------------------------------
   // 2. Parse Request Body & Params
   // ------------------------------
-  const body = await req.json();
-  const code = body.code; // user's submitted code
+  const body = await req.json().catch(() => null);
+  const code = body?.code; // user's submitted code
+
+  // FR-2.2: check the input before the database or AI is used
+  if (typeof code !== "string" || !code.trim()) {
+    return NextResponse.json(
+      { error: "Please write some code before submitting." },
+      { status: 400 }
+    );
+  }
+  if (code.length > MAX_CODE_LENGTH) {
+    return NextResponse.json(
+      { error: "Your code is too long. The limit is 20,000 characters." },
+      { status: 413 }
+    );
+  }
   const { slug } = await context.params;
 
   await connectDB(); // connect to MongoDB
