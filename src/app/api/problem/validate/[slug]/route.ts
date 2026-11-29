@@ -8,6 +8,9 @@ import NextPulse from "@/lib/nextPulse";
 import mongoose from "mongoose";
 import getUserModel from "@/models/Users";
 
+// FR-2.1: the only verdicts the app accepts from the AI
+const VALID_VERDICTS = ["Correct", "Incorrect", "Partially Correct"];
+
 export async function POST(
   req: NextRequest,
   context: { params: Promise<{ slug: string }> }
@@ -83,7 +86,7 @@ export async function POST(
   const resultSchema = {
     type: Type.OBJECT,
     properties: {
-      verdict: { type: Type.STRING },
+      verdict: { type: Type.STRING, enum: VALID_VERDICTS },
 
       insights: { type: Type.STRING },
 
@@ -188,6 +191,14 @@ Return ONLY the JSON. No additional text.`,
     return NextResponse.json(
       { error: "AI service did not return a result. Try again." },
       { status: 500 }
+    );
+  }
+
+  // FR-2.1: reject unknown verdicts before XP or progress changes
+  if (!VALID_VERDICTS.includes(aiResult.verdict)) {
+    return NextResponse.json(
+      { error: "AI returned an invalid result. Please try again." },
+      { status: 502 }
     );
   }
 
