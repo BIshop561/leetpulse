@@ -2,6 +2,7 @@ import { getUserFromCookies } from "@/lib/auth";
 import Problem from "@/models/Problems";
 import getUserModel from "@/models/Users";
 import connectDB from "@/lib/db";
+import Attempt from "@/models/Attempts";
 import { NextResponse } from "next/server";
 
 export async function DELETE() {
@@ -13,6 +14,7 @@ export async function DELETE() {
     await connectDB();
 
     await Problem.deleteMany({ userId: user.id });
+    await Attempt.deleteMany({ userId: user.id }); // FR-2.11
 
     const User = getUserModel();
 
