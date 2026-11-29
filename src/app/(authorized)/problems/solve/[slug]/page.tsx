@@ -139,7 +139,7 @@ function TagRow({ tags }: { tags: string[] }) {
 
 function CodeEditorPanel({ problem, statement }: any) {
   const [language, setLanguage] = useState("cpp");
-  const { code, setCode } = useCodeStore();
+  const { code, setCode, setPendingSubmit } = useCodeStore();
   const router = useRouter();
 
   // load preferred language
@@ -182,6 +182,7 @@ function CodeEditorPanel({ problem, statement }: any) {
   }
 
   function handleSubmit() {
+    setPendingSubmit(true);
     router.push(`/problems/analyze/${problem.slug}`);
   }
 

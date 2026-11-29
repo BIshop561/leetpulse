@@ -7,6 +7,7 @@ import Problem from "@/models/Problems";
 import NextPulse from "@/lib/nextPulse";
 import mongoose from "mongoose";
 import getUserModel from "@/models/Users";
+import Attempt from "@/models/Attempts";
 
 // FR-2.1: the only verdicts the app accepts from the AI
 const VALID_VERDICTS = ["Correct", "Incorrect", "Partially Correct"];
@@ -217,6 +218,15 @@ Return ONLY the JSON. No additional text.`,
       { status: 502 }
     );
   }
+
+  // FR-2.7: store the result before progress is updated
+  await Attempt.create({
+    userId: user.id,
+    slug,
+    code,
+    verdict: aiResult.verdict,
+    result: aiResult,
+  });
 
   // ------------------------------
   // 6. Fetch User Data

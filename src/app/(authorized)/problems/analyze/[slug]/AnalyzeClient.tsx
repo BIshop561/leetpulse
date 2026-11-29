@@ -15,6 +15,7 @@ import Skeleton from "@/components/layout/Solve/Skeleton";
 export default function AnalyzeClient({ slug }: { slug: string }) {
   const code = useCodeStore((state) => state.code);
   const [analysis, setAnalysis] = useState<any>(null);
+  const [notSubmitted, setNotSubmitted] = useState(false);
 
   useEffect(() => {
     if (!slug) return;
@@ -42,8 +43,23 @@ export default function AnalyzeClient({ slug }: { slug: string }) {
       }
     };
 
-    validate();
+    // FR-2.6: evaluate only once per Submit click, never on reload
+    const { pendingSubmit, setPendingSubmit, code } = useCodeStore.getState();
+    if (pendingSubmit) {
+      setPendingSubmit(false);
+      validate();
+    } else if (!code) {
+      setNotSubmitted(true);
+    }
   }, [slug]);
+
+  if (notSubmitted) {
+    return (
+      <p className="p-8">
+        Nothing was submitted. Open the problem and click Submit.
+      </p>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-2 p-4 m-4 md:flex-row">
