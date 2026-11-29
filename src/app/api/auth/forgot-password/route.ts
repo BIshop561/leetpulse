@@ -3,6 +3,7 @@ import { sendEmail } from "@/lib/sendEmail";
 import connectDB from "@/lib/db";
 import getUserModel from "@/models/Users";
 import { signResetToken } from "@/lib/resetToken";
+import { getBaseUrl } from "@/lib/google/config";
 
 const GENERIC_MESSAGE =
   "If an account exists for that email or username, a reset link has been sent.";
@@ -42,7 +43,7 @@ async function handle(req: NextRequest) {
     process.env.JWT_SECRET
   );
 
-  const resetPasswordUrl = `${process.env.NEXT_PUBLIC_BASE_URL}/reset-password?token=${token}`;
+  const resetPasswordUrl = `${getBaseUrl(req.nextUrl.origin)}/reset-password?token=${token}`;
 
   await sendEmail(
     user.email,

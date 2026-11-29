@@ -42,7 +42,9 @@ describe("POST /api/auth/forgot-password", () => {
     const known = await POST(request({ emailOrUsername: "sam@example.com" }));
 
     findOne.mockResolvedValueOnce(null);
-    const unknown = await POST(request({ emailOrUsername: "nobody@example.com" }));
+    const unknown = await POST(
+      request({ emailOrUsername: "nobody@example.com" }),
+    );
 
     expect(known.status).toBe(200);
     expect(unknown.status).toBe(200);
@@ -75,5 +77,15 @@ describe("POST /api/auth/forgot-password", () => {
 
     expect(res.status).toBe(500);
     expect((await res.json()).error).toMatch(/try again/i);
+  });
+
+  it("builds the reset link from the request address when no base URL is set", async () => {
+    delete process.env.NEXT_PUBLIC_BASE_URL;
+    findOne.mockResolvedValueOnce(knownUser);
+    await POST(request({ emailOrUsername: "sam@example.com" }));
+
+    expect(sendEmail.mock.calls[0][2]).toContain(
+      "http://localhost/reset-password?token=",
+    );
   });
 });
