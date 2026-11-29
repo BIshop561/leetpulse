@@ -13,6 +13,8 @@ import Attempt from "@/models/Attempts";
 const VALID_VERDICTS = ["Correct", "Incorrect", "Partially Correct"];
 // FR-2.2: largest submission sent to the AI
 const MAX_CODE_LENGTH = 20000;
+// FR-2.4: evaluations allowed per learner per hour
+const HOURLY_LIMIT = 10;
 
 export async function POST(
   req: NextRequest,
@@ -95,6 +97,18 @@ export async function POST(
         { status: 403 }
       );
     }
+  }
+
+  // FR-2.4: hourly limit, counted from stored attempts
+  const recentAttempts = await Attempt.countDocuments({
+    userId: user.id,
+    createdAt: { $gte: new Date(Date.now() - 60 * 60 * 1000) },
+  });
+  if (recentAttempts >= HOURLY_LIMIT) {
+    return NextResponse.json(
+      { error: "Hourly limit reached. Please try again later." },
+      { status: 429 }
+    );
   }
 
   // ------------------------------
