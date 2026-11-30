@@ -107,25 +107,15 @@ export default function ReviewQueue() {
 
   return (
     <div className="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24 sm:pb-12 flex flex-col gap-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="font-bold text-text_primary text-2xl tracking-tight">
-            Review Queue
-          </h1>
-          <p className="text-sm text-text_muted mt-0.5">
-            {loading
-              ? "Loading your scheduled problems..."
-              : `${problems.length} / 20 in queue · ${dueCount} ready to review today`}
-          </p>
-        </div>
-
-        <Link
-          id="review-add-problem-button"
-          href="/problems/add"
-          className="px-4 py-2 rounded-lg bg-accent text-text_contrast text-sm font-semibold hover:opacity-90 transition-opacity self-start sm:self-auto"
-        >
-          Add Problem
-        </Link>
+      <div>
+        <h1 className="font-bold text-text_primary text-2xl tracking-tight">
+          Review Queue
+        </h1>
+        <p className="text-sm text-text_muted mt-0.5">
+          {loading
+            ? "Loading your scheduled problems..."
+            : `${problems.length} / 20 in queue · ${dueCount} ready to review today`}
+        </p>
       </div>
 
       {/* Loading state (FR-3.5) */}
@@ -180,9 +170,9 @@ export default function ReviewQueue() {
           <Link
             id="review-empty-add"
             href="/problems/add"
-            className="mt-1 px-4 py-2 rounded-lg bg-text_primary text-bg0 text-sm font-medium hover:opacity-90 transition-opacity"
+            className="mt-1 px-4 py-2 rounded-lg bg-accent text-text_contrast text-sm font-semibold hover:opacity-90 transition-opacity"
           >
-            Add Questions
+            Add Problem
           </Link>
         </div>
       )}

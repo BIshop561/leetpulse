@@ -138,36 +138,30 @@ export default function DashboardClient() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
-          {summary.inQueue === 0 ? (
-            <Link
-              id="dashboard-add-first-problem"
-              href="/problems/add"
-              className="px-4 py-2 rounded-lg bg-accent text-text_contrast text-sm font-semibold hover:opacity-90 active:scale-[0.99] transition-all"
-            >
-              Add Problem
-            </Link>
-          ) : nextReview && nextReview.isDue ? (
-            <Link
-              id="dashboard-start-due-review"
-              href={`/problems/solve/${nextReview.slug}`}
-              className="px-4 py-2 rounded-lg bg-accent text-text_contrast text-sm font-semibold hover:opacity-90 active:scale-[0.99] transition-all"
-            >
-              Review #{nextReview.problemNo} {nextReview.problemName}
-            </Link>
-          ) : (
-            <Link
-              id="dashboard-open-queue"
-              href="/review"
-              className="px-4 py-2 rounded-lg border border-border bg-bg1 text-text_primary text-sm font-medium hover:bg-bg2 transition-colors"
-            >
-              Open Queue
-            </Link>
-          )}
-        </div>
+        {summary.inQueue > 0 && (
+          <div className="flex items-center gap-3 shrink-0">
+            {nextReview && nextReview.isDue ? (
+              <Link
+                id="dashboard-start-due-review"
+                href={`/problems/solve/${nextReview.slug}`}
+                className="px-4 py-2 rounded-lg bg-accent text-text_contrast text-sm font-semibold hover:opacity-90 active:scale-[0.99] transition-all"
+              >
+                Review #{nextReview.problemNo} {nextReview.problemName}
+              </Link>
+            ) : (
+              <Link
+                id="dashboard-open-queue"
+                href="/review"
+                className="px-4 py-2 rounded-lg border border-border bg-bg1 text-text_primary text-sm font-medium hover:bg-bg2 transition-colors"
+              >
+                Open Queue
+              </Link>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* FR-3.5: Dedicated empty queue state */}
+      {/* FR-3.5: Dedicated empty queue state with single Add Problem CTA */}
       {summary.inQueue === 0 && (
         <section
           aria-label="Getting started"
@@ -186,11 +180,11 @@ export default function DashboardClient() {
             </p>
           </div>
           <Link
-            id="dashboard-empty-cta"
+            id="dashboard-add-first-problem"
             href="/problems/add"
-            className="text-xs font-semibold text-accent hover:underline shrink-0"
+            className="px-4 py-2 rounded-lg bg-accent text-text_contrast text-sm font-semibold hover:opacity-90 active:scale-[0.99] transition-all shrink-0 self-start sm:self-auto"
           >
-            + Add a problem →
+            Add Problem
           </Link>
         </section>
       )}
