@@ -1,0 +1,165 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { buildDashboardPayload, buildSevenDayForecast } from "./dashboard";
+
+const mocks = vi.hoisted(() => ({
+  getUserFromCookies: vi.fn(),
+  connectDB: vi.fn(),
+  findUserById: vi.fn(),
+  findProblems: vi.fn(),
+}));
+
+vi.mock("@/lib/auth", () => ({
+  getUserFromCookies: mocks.getUserFromCookies,
+}));
+vi.mock("@/lib/db", () => ({
+  default: mocks.connectDB,
+}));
+vi.mock("@/models/Users", () => ({
+  default: () => ({
+    findById: mocks.findUserById,
+  }),
+}));
+vi.mock("@/models/Problems", () => ({
+  default: {
+    find: mocks.findProblems,
+  },
+}));
+
+import { GET } from "@/app/api/dashboard/route";
+
+describe("dashboard summary & 7-day forecast (FR-3.1, FR-3.2)", () => {
+  const now = new Date("2026-11-30T10:00:00.000Z");
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  // TC-53: Dashboard summary aggregates due today, queue count, mastered count, accuracy, and level progress
+  it("computes dashboard summary metrics and earliest next review item (TC-53)", () => {
+    const payload = buildDashboardPayload(
+      {
+        username: "harshad",
+        firstName: "Harshad",
+        xp: 235,
+        problemsAdded: 8,
+        masteryCount: 3,
+        streak: 4,
+        maxStreak: 6,
+      },
+      [
+        {
+          problemNo: "1",
+          problemName: "Two Sum",
+          slug: "two-sum",
+          iteration: 4,
+          correct: 3,
+          phase: "learning",
+          dueDate: "2026-11-29T00:00:00.000Z", // overdue
+        },
+        {
+          problemNo: "15",
+          problemName: "3Sum",
+          slug: "3sum",
+          iteration: 2,
+          correct: 1,
+          phase: "struggling",
+          dueDate: "2026-12-02T00:00:00.000Z", // +2d
+        },
+      ],
+      now
+    );
+
+    expect(payload.summary).toEqual({
+      dueToday: 1,
+      overdueCount: 1,
+      inQueue: 2,
+      mastered: 3,
+      problemsAdded: 8,
+      totalSubmissions: 6,
+      accuracy: 67,
+      streak: 4,
+      maxStreak: 6,
+    });
+    expect(payload.levelProgress.level).toBe(3);
+    expect(payload.levelProgress.currentLevelXp).toBe(35);
+    expect(payload.nextReview?.slug).toBe("two-sum");
+    expect(payload.nextReview?.isDue).toBe(true);
+  });
+
+  // TC-54: Unauthenticated requests to GET /api/dashboard return 401; authenticated requests return 200
+  it("rejects unauthenticated dashboard API calls with 401 and returns 200 when signed in (TC-54)", async () => {
+    mocks.getUserFromCookies.mockResolvedValueOnce(null);
+    const unauthRes = await GET();
+    expect(unauthRes.status).toBe(401);
+
+    mocks.getUserFromCookies.mockResolvedValueOnce({
+      id: "507f1f77bcf86cd799439011",
+    });
+    mocks.findUserById.mockReturnValueOnce({
+      select: () => ({
+        lean: async () => ({
+          username: "harshad",
+          firstName: "Harshad",
+          xp: 120,
+          problemsAdded: 2,
+          masteryCount: 1,
+          streak: 2,
+          maxStreak: 5,
+        }),
+      }),
+    });
+    mocks.findProblems.mockReturnValueOnce({
+      sort: () => ({
+        lean: async () => [],
+      }),
+    });
+
+    const authRes = await GET();
+    expect(authRes.status).toBe(200);
+    const body = await authRes.json();
+    expect(body.summary.inQueue).toBe(0);
+    expect(body.levelProgress.level).toBe(2);
+    expect(body.forecast).toHaveLength(7);
+  });
+
+  // TC-55: Empty review queue produces 7 consecutive UTC days with zero counts
+  it("returns 7 consecutive UTC days with 0 counts when queue is empty (TC-55)", () => {
+    const forecast = buildSevenDayForecast([], now);
+    expect(forecast).toHaveLength(7);
+    expect(forecast[0].date).toBe("2026-11-30");
+    expect(forecast[0].dayLabel).toBe("Today");
+    expect(forecast[6].date).toBe("2026-12-06");
+    expect(forecast.every((d) => d.count === 0)).toBe(true);
+  });
+
+  // TC-56: Problems due within days 0..6 are placed in matching UTC day buckets; day >= 7 is excluded
+  it("buckets problems across the 7-day UTC window and excludes day 7+ (TC-56)", () => {
+    const forecast = buildSevenDayForecast(
+      [
+        { dueDate: "2026-11-30T15:00:00.000Z" }, // day 0
+        { dueDate: "2026-12-01T00:00:00.000Z" }, // day 1
+        { dueDate: "2026-12-01T18:00:00.000Z" }, // day 1
+        { dueDate: "2026-12-06T00:00:00.000Z" }, // day 6
+        { dueDate: "2026-12-07T00:00:00.000Z" }, // day 7 (outside 7-day window)
+      ],
+      now
+    );
+
+    expect(forecast.map((d) => d.count)).toEqual([1, 2, 0, 0, 0, 0, 1]);
+  });
+
+  // TC-57: Overdue problems roll into Today's bucket so forecast[0] agrees with dueToday
+  it("rolls overdue problems into Today's forecast bucket (TC-57)", () => {
+    const forecast = buildSevenDayForecast(
+      [
+        { dueDate: "2026-11-25T00:00:00.000Z" }, // overdue
+        { dueDate: "2026-11-28T12:00:00.000Z" }, // overdue
+        { dueDate: "2026-11-30T00:00:00.000Z" }, // due today
+      ],
+      now
+    );
+
+    expect(forecast[0].count).toBe(3);
+    expect(forecast[0].overdueCount).toBe(2);
+  });
+});
