@@ -69,6 +69,10 @@ export default function DashboardClient() {
           <div className="lg:col-span-2 h-56 rounded-xl bg-bg1 border border-border animate-pulse" />
           <div className="h-56 rounded-xl bg-bg1 border border-border animate-pulse" />
         </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="h-44 rounded-xl bg-bg1 border border-border animate-pulse" />
+          <div className="h-44 rounded-xl bg-bg1 border border-border animate-pulse" />
+        </div>
       </div>
     );
   }
@@ -159,6 +163,34 @@ export default function DashboardClient() {
           )}
         </div>
       </div>
+
+      {/* FR-3.5: Dedicated empty queue state */}
+      {summary.inQueue === 0 && (
+        <section
+          aria-label="Getting started"
+          className="rounded-xl border border-dashed border-border bg-bg1/70 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        >
+          <div className="flex flex-col gap-1">
+            <h2 className="text-sm font-semibold text-text_primary">
+              {summary.problemsAdded === 0
+                ? "Start your spaced-repetition queue in 3 steps"
+                : "Your active review queue is clear"}
+            </h2>
+            <p className="text-xs text-text_muted">
+              {summary.problemsAdded === 0
+                ? "1. Add a LeetCode problem by number  ·  2. Submit your solution for AI feedback  ·  3. Review on scheduled UTC dates until mastered."
+                : "Add another LeetCode problem whenever you are ready to schedule your next review."}
+            </p>
+          </div>
+          <Link
+            id="dashboard-empty-cta"
+            href="/problems/add"
+            className="text-xs font-semibold text-accent hover:underline shrink-0"
+          >
+            + Add a problem →
+          </Link>
+        </section>
+      )}
 
       {/* FR-3.1: Summary cards */}
       <section

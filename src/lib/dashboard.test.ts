@@ -244,4 +244,59 @@ describe("dashboard summary & 7-day forecast (FR-3.1, FR-3.2)", () => {
       { topic: "array", accuracy: 70 },
     ]);
   });
+
+  // TC-63: Brand-new learner with empty queue returns safe zeroed defaults without NaN
+  it("returns clean empty-state defaults for a new learner with 0 problems (TC-63)", () => {
+    const emptyPayload = buildDashboardPayload(
+      {
+        username: "newuser",
+        firstName: "New",
+        xp: 0,
+        problemsAdded: 0,
+        masteryCount: 0,
+        streak: 0,
+        maxStreak: 0,
+      },
+      [],
+      now
+    );
+
+    expect(emptyPayload.summary.dueToday).toBe(0);
+    expect(emptyPayload.summary.inQueue).toBe(0);
+    expect(emptyPayload.summary.accuracy).toBe(0);
+    expect(Number.isNaN(emptyPayload.summary.accuracy)).toBe(false);
+    expect(emptyPayload.phaseDistribution.total).toBe(0);
+    expect(emptyPayload.weakTopics).toEqual([]);
+    expect(emptyPayload.nextReview).toBeNull();
+  });
+
+  // TC-64: Dashboard API returns 404 for missing user and 500 JSON error on database failure
+  it("returns 404 when user document is missing and 500 on unexpected DB errors (TC-64)", async () => {
+    mocks.getUserFromCookies.mockResolvedValueOnce({
+      id: "507f1f77bcf86cd799439011",
+    });
+    mocks.findUserById.mockReturnValueOnce({
+      select: () => ({
+        lean: async () => null,
+      }),
+    });
+    mocks.findProblems.mockReturnValueOnce({
+      sort: () => ({
+        lean: async () => [],
+      }),
+    });
+
+    const missingRes = await GET();
+    expect(missingRes.status).toBe(404);
+
+    mocks.getUserFromCookies.mockResolvedValueOnce({
+      id: "507f1f77bcf86cd799439011",
+    });
+    mocks.connectDB.mockRejectedValueOnce(new Error("DB connection failed"));
+
+    const errorRes = await GET();
+    expect(errorRes.status).toBe(500);
+    const body = await errorRes.json();
+    expect(body.error).toBe("Failed to load dashboard data");
+  });
 });
