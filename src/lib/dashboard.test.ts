@@ -1,5 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { buildDashboardPayload, buildSevenDayForecast } from "./dashboard";
+import {
+  buildDashboardPayload,
+  buildPhaseDistribution,
+  buildSevenDayForecast,
+  buildWeakTopics,
+} from "./dashboard";
 
 const mocks = vi.hoisted(() => ({
   getUserFromCookies: vi.fn(),
@@ -161,5 +166,82 @@ describe("dashboard summary & 7-day forecast (FR-3.1, FR-3.2)", () => {
 
     expect(forecast[0].count).toBe(3);
     expect(forecast[0].overdueCount).toBe(2);
+  });
+
+  // TC-61: Phase distribution tallies learning, stable, and struggling problems accurately
+  it("computes phase distribution counts and handles an empty queue (TC-61)", () => {
+    expect(buildPhaseDistribution([])).toEqual({
+      learning: 0,
+      stable: 0,
+      struggling: 0,
+      total: 0,
+    });
+
+    const dist = buildPhaseDistribution([
+      { phase: "learning" },
+      { phase: "learning" },
+      { phase: "stable" },
+      { phase: "struggling" },
+      { phase: "struggling" },
+      { phase: "struggling" },
+    ]);
+
+    expect(dist).toEqual({
+      learning: 2,
+      stable: 1,
+      struggling: 3,
+      total: 6,
+    });
+  });
+
+  // TC-62: Weak topics normalizes tags, excludes unattempted or strong (>=80%) tags, and sorts weakest first
+  it("identifies and sorts weak topics by lowest accuracy first (TC-62)", () => {
+    const topics = buildWeakTopics([
+      {
+        tags: [" Dynamic Programming ", "array", ""],
+        iteration: 4,
+        correct: 1,
+        phase: "struggling",
+      },
+      {
+        tags: ["dynamic programming"],
+        iteration: 2,
+        correct: 1,
+        phase: "learning",
+      },
+      {
+        tags: ["Array"],
+        iteration: 6,
+        correct: 6,
+        phase: "stable",
+      },
+      {
+        tags: ["Graph"],
+        iteration: 4,
+        correct: 2,
+        phase: "learning",
+      },
+      {
+        tags: ["Trees"],
+        iteration: 0,
+        correct: 0,
+        phase: "learning",
+      },
+      {
+        tags: ["Hash Map"],
+        iteration: 5,
+        correct: 5,
+        phase: "stable",
+      },
+    ]);
+
+    // dynamic programming: 2/6 = 33%, graph: 2/4 = 50%
+    // array: (1+6)/(4+6) = 70% with 1 struggling problem
+    // trees (0 attempts) and hash map (100%, 0 struggling) excluded
+    expect(topics.map((t) => ({ topic: t.topic, accuracy: t.accuracy }))).toEqual([
+      { topic: "dynamic programming", accuracy: 33 },
+      { topic: "graph", accuracy: 50 },
+      { topic: "array", accuracy: 70 },
+    ]);
   });
 });

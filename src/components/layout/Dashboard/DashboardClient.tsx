@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { DashboardPayload } from "@/lib/dashboard";
 import LevelProgressCard from "@/components/ui/LevelProgressCard";
 import SevenDayForecast from "./SevenDayForecast";
+import InsightsPanel from "./InsightsPanel";
 
 export default function DashboardClient() {
   const [data, setData] = useState<DashboardPayload | null>(null);
@@ -98,7 +99,15 @@ export default function DashboardClient() {
     );
   }
 
-  const { user, summary, levelProgress, forecast, nextReview } = data;
+  const {
+    user,
+    summary,
+    levelProgress,
+    forecast,
+    phaseDistribution,
+    weakTopics,
+    nextReview,
+  } = data;
   const greetingName = user.firstName || user.username || "Learner";
 
   return (
@@ -222,6 +231,12 @@ export default function DashboardClient() {
           </div>
         </div>
       </div>
+
+      {/* FR-3.4: Phase distribution and weak topics */}
+      <InsightsPanel
+        phaseDistribution={phaseDistribution}
+        weakTopics={weakTopics}
+      />
     </div>
   );
 }

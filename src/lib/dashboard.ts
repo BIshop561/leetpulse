@@ -57,6 +57,21 @@ export interface DashboardSummary {
   maxStreak: number;
 }
 
+export interface PhaseDistribution {
+  learning: number;
+  stable: number;
+  struggling: number;
+  total: number;
+}
+
+export interface WeakTopic {
+  topic: string;
+  accuracy: number;
+  attempts: number;
+  problemCount: number;
+  strugglingCount: number;
+}
+
 export interface DashboardPayload {
   user: {
     username: string;
@@ -65,6 +80,8 @@ export interface DashboardPayload {
   summary: DashboardSummary;
   levelProgress: LevelProgress;
   forecast: ForecastDay[];
+  phaseDistribution: PhaseDistribution;
+  weakTopics: WeakTopic[];
   nextReview: NextReviewItem | null;
 }
 
@@ -119,7 +136,114 @@ export function buildSevenDayForecast(
 }
 
 /**
- * FR-3.1, FR-3.2, FR-3.3: Pure builder for the learner dashboard payload.
+ * FR-3.4: Counts queued problems across learning, stable, and struggling phases.
+ */
+export function buildPhaseDistribution(
+  problems: readonly Pick<QueueProblemInput, "phase">[]
+): PhaseDistribution {
+  let learning = 0;
+  let stable = 0;
+  let struggling = 0;
+
+  for (const problem of problems) {
+    if (problem.phase === "stable") {
+      stable += 1;
+    } else if (problem.phase === "struggling") {
+      struggling += 1;
+    } else {
+      learning += 1;
+    }
+  }
+
+  return {
+    learning,
+    stable,
+    struggling,
+    total: problems.length,
+  };
+}
+
+/**
+ * FR-3.4: Aggregates tags across attempted problems and surfaces weak topics
+ * (< 80% accuracy or containing struggling problems), ordered weakest first.
+ */
+export function buildWeakTopics(
+  problems: readonly Pick<
+    QueueProblemInput,
+    "tags" | "iteration" | "correct" | "phase"
+  >[],
+  limit: number = 5
+): WeakTopic[] {
+  const map = new Map<
+    string,
+    {
+      topic: string;
+      attempts: number;
+      correct: number;
+      problemCount: number;
+      strugglingCount: number;
+    }
+  >();
+
+  for (const problem of problems) {
+    if (!Array.isArray(problem.tags)) continue;
+    const seenInProblem = new Set<string>();
+
+    for (const rawTag of problem.tags) {
+      const cleaned = typeof rawTag === "string" ? rawTag.trim() : "";
+      if (!cleaned) continue;
+      const key = cleaned.toLowerCase();
+      if (seenInProblem.has(key)) continue;
+      seenInProblem.add(key);
+
+      const existing = map.get(key) ?? {
+        topic: key,
+        attempts: 0,
+        correct: 0,
+        problemCount: 0,
+        strugglingCount: 0,
+      };
+
+      existing.problemCount += 1;
+      existing.attempts += problem.iteration || 0;
+      existing.correct += problem.correct || 0;
+      if (problem.phase === "struggling") {
+        existing.strugglingCount += 1;
+      }
+
+      map.set(key, existing);
+    }
+  }
+
+  const weak: WeakTopic[] = [];
+  for (const entry of map.values()) {
+    if (entry.attempts <= 0) continue;
+    const accuracy = Math.round((entry.correct / entry.attempts) * 100);
+    if (accuracy < 80 || entry.strugglingCount > 0) {
+      weak.push({
+        topic: entry.topic,
+        accuracy,
+        attempts: entry.attempts,
+        problemCount: entry.problemCount,
+        strugglingCount: entry.strugglingCount,
+      });
+    }
+  }
+
+  weak.sort((a, b) => {
+    if (a.accuracy !== b.accuracy) return a.accuracy - b.accuracy;
+    if (b.strugglingCount !== a.strugglingCount) {
+      return b.strugglingCount - a.strugglingCount;
+    }
+    if (b.attempts !== a.attempts) return b.attempts - a.attempts;
+    return a.topic.localeCompare(b.topic);
+  });
+
+  return weak.slice(0, Math.max(0, limit));
+}
+
+/**
+ * FR-3.1, FR-3.2, FR-3.3, FR-3.4: Pure builder for the learner dashboard payload.
  */
 export function buildDashboardPayload(
   user: DashboardUserInput,
@@ -184,6 +308,8 @@ export function buildDashboardPayload(
     },
     levelProgress: getLevelProgress(user.xp),
     forecast: buildSevenDayForecast(problems, now),
+    phaseDistribution: buildPhaseDistribution(problems),
+    weakTopics: buildWeakTopics(problems),
     nextReview,
   };
 }
