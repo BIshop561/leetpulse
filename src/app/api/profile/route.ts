@@ -3,6 +3,7 @@ import getUserModel from "@/models/Users";
 
 import { getUserFromCookies } from "@/lib/auth";
 import connectDB from "@/lib/db";
+import { daysUntilDue, isProblemDue } from "@/lib/due";
 import { NextResponse } from "next/server";
 import Problems from "@/models/Problems";
 import mongoose from "mongoose";
@@ -36,15 +37,7 @@ export async function GET() {
 
   let dueTodayCount = 0;
   let dueThisWeekCount = 0;
-
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  const endToday = new Date(today);
-  endToday.setHours(23, 59, 59, 999);
-
-  const endOfWeek = new Date(today);
-  endOfWeek.setDate(today.getDate() + 7);
+  const now = new Date();
 
   let correct = 0;
   let iteration = 0;
@@ -52,14 +45,15 @@ export async function GET() {
   for (const p of problemsInQueue) {
     correct += p.correct;
     iteration += p.iteration;
-    if (p.dueDate >= today && p.dueDate < endToday) {
+    if (isProblemDue(p.dueDate, now)) {
       dueTodayCount++;
     }
-    if (p.dueDate >= endToday && p.dueDate < endOfWeek) {
+    if (daysUntilDue(p.dueDate, now) < 7) {
       dueThisWeekCount++;
     }
   }
-  const accuracy = Number(((correct / iteration) * 100).toFixed(2));
+  const accuracy =
+    iteration > 0 ? Number(((correct / iteration) * 100).toFixed(2)) : 0;
 
   const createdAt = UsersData.createdAt;
   const date = new Date(createdAt);

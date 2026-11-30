@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { formatUtcDate, isProblemDue, toUtcMidnight } from "@/lib/due";
 import { getUserFromCookies } from "@/lib/auth";
 import { runPrompt } from "@/lib/aiClient";
 import { Type } from "@google/genai";
@@ -50,26 +51,11 @@ export async function POST(
   }
 
   if (user.id !== process.env.TESTER_MONGODBID) {
-    function toUtcDateOnly(d: Date) {
-      return new Date(
-        Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())
-      );
-    }
-
-    const now = toUtcDateOnly(new Date());
-    const due = toUtcDateOnly(new Date(problemData.dueDate));
-
-    if (now < due) {
+    if (!isProblemDue(problemData.dueDate)) {
       return NextResponse.json(
         {
-          error: `You can solve this problem on or after ${due.toLocaleDateString(
-            "en-GB",
-            {
-              day: "2-digit",
-              month: "short",
-              year: "numeric",
-              timeZone: "UTC",
-            }
+          error: `You can solve this problem on or after ${formatUtcDate(
+            toUtcMidnight(problemData.dueDate)
           )}.`,
         },
         { status: 403 }

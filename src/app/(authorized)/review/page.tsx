@@ -76,6 +76,7 @@ function ReviewTable({ problems }: { problems: any[] }) {
           accuracy={accuracy}
           phase={p.phase}
           dueDate={formattedDate}
+          rawDueDate={p.dueDate}
           slug={p.slug}
         />
       );
