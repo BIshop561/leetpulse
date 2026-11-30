@@ -72,6 +72,19 @@ export interface WeakTopic {
   strugglingCount: number;
 }
 
+export interface AttemptInput {
+  verdict: string;
+  createdAt: Date | string;
+}
+
+export interface AccuracyTrendPoint {
+  date: string;
+  label: string;
+  attempts: number;
+  correct: number;
+  accuracy: number;
+}
+
 export interface DashboardPayload {
   user: {
     username: string;
@@ -82,6 +95,7 @@ export interface DashboardPayload {
   forecast: ForecastDay[];
   phaseDistribution: PhaseDistribution;
   weakTopics: WeakTopic[];
+  accuracyTrend: AccuracyTrendPoint[];
   nextReview: NextReviewItem | null;
 }
 
@@ -243,12 +257,68 @@ export function buildWeakTopics(
 }
 
 /**
- * FR-3.1, FR-3.2, FR-3.3, FR-3.4: Pure builder for the learner dashboard payload.
+ * FR-3.8: Groups stored evaluation attempts by UTC day and computes daily
+ * pass accuracy ordered chronologically from oldest to newest.
+ */
+export function buildAccuracyTrend(
+  attempts: readonly AttemptInput[],
+  maxDays: number = 10
+): AccuracyTrendPoint[] {
+  const byDate = new Map<
+    string,
+    { date: string; label: string; attempts: number; correct: number }
+  >();
+
+  for (const item of attempts) {
+    const dt =
+      item.createdAt instanceof Date
+        ? item.createdAt
+        : new Date(item.createdAt);
+    if (Number.isNaN(dt.getTime())) continue;
+
+    const isoDate = toUtcMidnight(dt).toISOString().slice(0, 10);
+    const label = dt.toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      timeZone: "UTC",
+    });
+
+    const bucket = byDate.get(isoDate) ?? {
+      date: isoDate,
+      label,
+      attempts: 0,
+      correct: 0,
+    };
+
+    bucket.attempts += 1;
+    if (item.verdict === "Correct") {
+      bucket.correct += 1;
+    }
+    byDate.set(isoDate, bucket);
+  }
+
+  const ordered = [...byDate.values()].sort((a, b) =>
+    a.date.localeCompare(b.date)
+  );
+  const sliced = ordered.slice(-Math.max(1, maxDays));
+
+  return sliced.map((entry) => ({
+    date: entry.date,
+    label: entry.label,
+    attempts: entry.attempts,
+    correct: entry.correct,
+    accuracy: Math.round((entry.correct / entry.attempts) * 100),
+  }));
+}
+
+/**
+ * FR-3.1, FR-3.2, FR-3.3, FR-3.4, FR-3.8: Pure builder for the learner dashboard payload.
  */
 export function buildDashboardPayload(
   user: DashboardUserInput,
   problems: readonly QueueProblemInput[],
-  now: Date = new Date()
+  now: Date = new Date(),
+  attempts: readonly AttemptInput[] = []
 ): DashboardPayload {
   let dueToday = 0;
   let overdueCount = 0;
@@ -310,6 +380,7 @@ export function buildDashboardPayload(
     forecast: buildSevenDayForecast(problems, now),
     phaseDistribution: buildPhaseDistribution(problems),
     weakTopics: buildWeakTopics(problems),
+    accuracyTrend: buildAccuracyTrend(attempts),
     nextReview,
   };
 }

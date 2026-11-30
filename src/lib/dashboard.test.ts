@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
+  buildAccuracyTrend,
   buildDashboardPayload,
   buildPhaseDistribution,
   buildSevenDayForecast,
@@ -11,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   connectDB: vi.fn(),
   findUserById: vi.fn(),
   findProblems: vi.fn(),
+  findAttempts: vi.fn(),
 }));
 
 vi.mock("@/lib/auth", () => ({
@@ -29,6 +31,11 @@ vi.mock("@/models/Problems", () => ({
     find: mocks.findProblems,
   },
 }));
+vi.mock("@/models/Attempts", () => ({
+  default: {
+    find: mocks.findAttempts,
+  },
+}));
 
 import { GET } from "@/app/api/dashboard/route";
 
@@ -37,6 +44,15 @@ describe("dashboard summary & 7-day forecast (FR-3.1, FR-3.2)", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.findAttempts.mockReturnValue({
+      select: () => ({
+        sort: () => ({
+          limit: () => ({
+            lean: async () => [],
+          }),
+        }),
+      }),
+    });
   });
 
   // TC-53: Dashboard summary aggregates due today, queue count, mastered count, accuracy, and level progress
@@ -298,5 +314,44 @@ describe("dashboard summary & 7-day forecast (FR-3.1, FR-3.2)", () => {
     expect(errorRes.status).toBe(500);
     const body = await errorRes.json();
     expect(body.error).toBe("Failed to load dashboard data");
+  });
+
+  // TC-68: Accuracy trend groups stored attempts by UTC date oldest-to-newest and computes daily pass rates
+  it("computes daily UTC accuracy trend points ordered oldest to newest (TC-68)", () => {
+    expect(buildAccuracyTrend([])).toEqual([]);
+
+    const trend = buildAccuracyTrend([
+      // Passed newest-first as returned by Attempt.find().sort({ createdAt: -1 })
+      { verdict: "Correct", createdAt: "2026-11-30T14:00:00.000Z" },
+      { verdict: "Correct", createdAt: "2026-11-30T09:00:00.000Z" },
+      { verdict: "Incorrect", createdAt: "2026-11-30T08:00:00.000Z" },
+      { verdict: "Incorrect", createdAt: "2026-11-28T19:00:00.000Z" },
+      { verdict: "Correct", createdAt: "2026-11-28T10:00:00.000Z" },
+      { verdict: "Incorrect", createdAt: "2026-11-27T11:00:00.000Z" },
+    ]);
+
+    expect(trend).toEqual([
+      {
+        date: "2026-11-27",
+        label: "27 Nov",
+        attempts: 1,
+        correct: 0,
+        accuracy: 0,
+      },
+      {
+        date: "2026-11-28",
+        label: "28 Nov",
+        attempts: 2,
+        correct: 1,
+        accuracy: 50,
+      },
+      {
+        date: "2026-11-30",
+        label: "30 Nov",
+        attempts: 3,
+        correct: 2,
+        accuracy: 67,
+      },
+    ]);
   });
 });

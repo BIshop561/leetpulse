@@ -6,6 +6,7 @@ import type { DashboardPayload } from "@/lib/dashboard";
 import LevelProgressCard from "@/components/ui/LevelProgressCard";
 import SevenDayForecast from "./SevenDayForecast";
 import InsightsPanel from "./InsightsPanel";
+import AccuracyTrendChart from "./AccuracyTrendChart";
 
 export default function DashboardClient() {
   const [data, setData] = useState<DashboardPayload | null>(null);
@@ -73,6 +74,7 @@ export default function DashboardClient() {
           <div className="h-44 rounded-xl bg-bg1 border border-border animate-pulse" />
           <div className="h-44 rounded-xl bg-bg1 border border-border animate-pulse" />
         </div>
+        <div className="h-48 rounded-xl bg-bg1 border border-border animate-pulse" />
       </div>
     );
   }
@@ -110,6 +112,7 @@ export default function DashboardClient() {
     forecast,
     phaseDistribution,
     weakTopics,
+    accuracyTrend,
     nextReview,
   } = data;
   const greetingName = user.firstName || user.username || "Learner";
@@ -269,6 +272,9 @@ export default function DashboardClient() {
         phaseDistribution={phaseDistribution}
         weakTopics={weakTopics}
       />
+
+      {/* FR-3.8: Accuracy trend chart from stored evaluation attempts */}
+      <AccuracyTrendChart trend={accuracyTrend} />
     </div>
   );
 }
