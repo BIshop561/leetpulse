@@ -1,25 +1,28 @@
-"use client";
-import Button from "@/components/ui/Button";
+import Link from "next/link";
 
 export default function ToDocumentation() {
-  function handleReadDocsClick() {
-    window.open(`${process.env.NEXT_PUBLIC_BASE_URL}/docs`, "_blank");
-  }
   return (
-    <div className="flex flex-col gap-2 p-4">
-      <h2 className="text-xl font-bold">Read Documentation</h2>
-      <p className="text-text_muted">
-        Learn how to use LeetPulse for spaced-repetition practice in DSA.
-        LeetCode questions are copyrighted by LeetCode.
-      </p>
-      <div>
-        <Button
-          variant="inverted"
-          size="tertiary"
-          text="Read Docs"
-          onClick={handleReadDocsClick}
-        />
+    <section
+      aria-label="Documentation"
+      className="rounded-xl border border-border bg-bg1 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+    >
+      <div className="flex flex-col gap-1">
+        <h2 className="text-base font-semibold text-text_primary">
+          Read Documentation
+        </h2>
+        <p className="text-xs sm:text-sm text-text_muted">
+          Learn how to use LeetPulse for spaced-repetition DSA practice.
+          LeetCode questions are copyrighted by LeetCode.
+        </p>
       </div>
-    </div>
+
+      <Link
+        id="explore-read-docs-button"
+        href="/docs"
+        className="px-4 py-2 rounded-lg bg-text_primary text-bg0 text-sm font-medium hover:opacity-90 transition-opacity shrink-0 self-start sm:self-auto"
+      >
+        Read Docs
+      </Link>
+    </section>
   );
 }
