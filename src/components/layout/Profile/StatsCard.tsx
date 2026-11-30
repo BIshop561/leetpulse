@@ -14,9 +14,9 @@ export default function StatsCard({ heading, stats }: Props) {
     items.push(<Stats key={i} title={stats[i].title} value={stats[i].value} />);
   }
   return (
-    <div className="bg-bg1 flex flex-col p-4 gap-8 border-2 border-border rounded-md">
-      <div className="text-xl font-bold">{heading}</div>
-      <div className="flex flex-col gap-2">{items}</div>
+    <div className="bg-bg1 flex flex-col p-5 gap-4 border border-border rounded-xl">
+      <h2 className="text-base font-semibold text-text_primary">{heading}</h2>
+      <div className="flex flex-col gap-2.5 tabular-nums">{items}</div>
     </div>
   );
 }

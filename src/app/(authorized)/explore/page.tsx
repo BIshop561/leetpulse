@@ -1,12 +1,13 @@
 import changelog from "@/data/changelog.json";
 import Footer from "@/components/ui/Footer";
+import DashboardClient from "@/components/layout/Dashboard/DashboardClient";
 import ToDocumentation from "./ToDocumentation";
 import { CalendarDaysIcon } from "@heroicons/react/24/outline";
 
 export default function Explore() {
   return (
-    <div className="min-h-screen flex flex-col gap-6 p-4 sm:p-6 lg:p-8">
-      <Heading />
+    <div className="min-h-screen flex flex-col gap-10 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-24 sm:pb-12">
+      <DashboardClient />
       <ToDocumentation />
       <NewsAndUpdates />
       {changelog.map((entry, index) => (
@@ -22,17 +23,6 @@ export default function Explore() {
       ))}
 
       <Footer />
-    </div>
-  );
-}
-
-function Heading() {
-  return (
-    <div className="flex flex-col gap-2 p-4">
-      <h1 className="text-xl font-bold ">Explore leetpulse</h1>
-      <p className="text-text_muted">
-        Stay updated with the latest features and improvements
-      </p>
     </div>
   );
 }

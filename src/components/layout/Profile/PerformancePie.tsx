@@ -10,8 +10,10 @@ type Props = {
 
 export default function PerformancePie({ data, colors }: Props) {
   return (
-    <div className="bg-bg1 flex flex-1 flex-col p-4 border-2 border-border rounded-md h-[350px]">
-      <div className="text-xl font-bold mb-4">Performance Insights</div>
+    <div className="bg-bg1 flex flex-1 flex-col p-5 border border-border rounded-xl h-[340px]">
+      <h2 className="text-base font-semibold text-text_primary mb-3">
+        Performance Insights
+      </h2>
       {/* Responsive container auto-adjusts to parent size */}
       <ResponsiveContainer width="100%" height="100%">
         {data[0].value !== -1 ? (

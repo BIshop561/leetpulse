@@ -8,8 +8,6 @@ export default function ProgressBar({ value = 50, max = 100 }) {
   const color =
     percentage < 40 ? "error" : percentage < 70 ? "warning" : "success";
 
-  console.log(percentage);
-
   return (
     <div
       className={clsx("w-full rounded-full h-2 overflow-hidden border", {

@@ -4,6 +4,7 @@ import getUserModel from "@/models/Users";
 import { getUserFromCookies } from "@/lib/auth";
 import connectDB from "@/lib/db";
 import { daysUntilDue, isProblemDue } from "@/lib/due";
+import { getLevelProgress } from "@/lib/level";
 import { NextResponse } from "next/server";
 import Problems from "@/models/Problems";
 import mongoose from "mongoose";
@@ -64,14 +65,16 @@ export async function GET() {
   });
 
   const totalUsers = await User.estimatedDocumentCount();
+  const levelProgress = getLevelProgress(UsersData.xp);
 
   const response = {
     leftContainer: {
       name: UsersData.firstName,
       username: UsersData.username,
-      xp: UsersData.xp,
+      xp: levelProgress.xp,
       rank: UserInLeaderboard?.rank ?? totalUsers ?? 0,
-      level: UsersData?.level || 1,
+      level: levelProgress.level,
+      levelProgress,
       dateJoined: formatted,
     },
     stats: {
