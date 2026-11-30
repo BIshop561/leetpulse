@@ -50,24 +50,24 @@ export default function Page() {
           <select
             value={verdict}
             onChange={(e) => setVerdict(e.target.value)}
-            className="border p-2 w-full"
+            className="border p-2 w-full bg-bg1 text-text_primary rounded"
           >
-            <option>Correct</option>
-            <option>Incorrect</option>
+            <option value="Correct">Correct</option>
+            <option value="Partially Correct">Partially Correct</option>
+            <option value="Incorrect">Incorrect</option>
           </select>
         </div>
 
         <div>
-          <label>Level:</label>
-          <select
+          <label>Level: {level}</label>
+          <input
+            type="range"
+            min={1}
+            max={8}
             value={level}
             onChange={(e) => setLevel(Number(e.target.value))}
-            className="border p-2 w-full"
-          >
-            <option value={1}>Easy (1)</option>
-            <option value={2}>Medium (2)</option>
-            <option value={3}>Hard (3)</option>
-          </select>
+            className="w-full"
+          />
         </div>
       </div>
 

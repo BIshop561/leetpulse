@@ -45,11 +45,12 @@ export default function NextPulse(Args: args): returnType {
     }
   }
 
-  if (level == 1) {
+  // FR-3.9: Support levels above 3 without producing an undefined factor / NaN interval
+  if (!Number.isFinite(level) || level <= 1) {
     factor = 2;
-  } else if (level == 2) {
+  } else if (level === 2) {
     factor = 1.5;
-  } else if (level == 3) {
+  } else {
     factor = 1;
   }
 
@@ -67,7 +68,7 @@ export default function NextPulse(Args: args): returnType {
     interval = Math.round((iteration / constant) * factor);
   }
 
-  interval = Math.min(interval, 62);
+  interval = Math.max(1, Math.min(interval, 62));
 
   return { phase, interval, isMastered };
 }
