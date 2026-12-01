@@ -7,10 +7,13 @@ type Props = {
   forecast: ForecastDay[];
 };
 
-const TRACK_HEIGHT_PX = 104;
+const MAX_BAR_HEIGHT_PX = 104;
 
 export default function SevenDayForecast({ forecast }: Props) {
-  const [activeIndex, setActiveIndex] = useState<number>(0);
+  const firstActiveDay = forecast.findIndex((d) => d.count > 0);
+  const [activeIndex, setActiveIndex] = useState<number>(
+    firstActiveDay >= 0 ? firstActiveDay : 0
+  );
 
   const maxCount = Math.max(1, ...forecast.map((d) => d.count));
   const totalWeek = forecast.reduce((sum, d) => sum + d.count, 0);
@@ -44,27 +47,17 @@ export default function SevenDayForecast({ forecast }: Props) {
         )}
       </div>
 
-      <div className="grid grid-cols-7 gap-1.5 sm:gap-3 pt-2">
+      <div className="grid grid-cols-7 gap-2 sm:gap-4 pt-2">
         {forecast.map((day, idx) => {
           const barHeightPx =
-            day.count === 0
-              ? 8
-              : Math.max(18, Math.round((day.count / maxCount) * TRACK_HEIGHT_PX));
+            day.count > 0
+              ? Math.max(
+                  18,
+                  Math.round((day.count / maxCount) * MAX_BAR_HEIGHT_PX)
+                )
+              : 0;
           const isToday = idx === 0;
           const isSelected = idx === activeIndex;
-
-          let barStyle: React.CSSProperties = {
-            height: `${barHeightPx}px`,
-            backgroundColor: "var(--text-muted)",
-            opacity: 0.35,
-          };
-
-          if (day.count > 0) {
-            barStyle = {
-              height: `${barHeightPx}px`,
-              backgroundColor: isToday ? "var(--accent)" : "var(--success)",
-            };
-          }
 
           return (
             <button
@@ -75,29 +68,41 @@ export default function SevenDayForecast({ forecast }: Props) {
               onFocus={() => setActiveIndex(idx)}
               onClick={() => setActiveIndex(idx)}
               aria-label={`${day.dayLabel} ${day.shortDate}: ${day.count} reviews due`}
-              className={`group flex flex-col items-center gap-2 rounded-lg p-1.5 transition-colors focus:outline-none ${
-                isSelected ? "bg-bg2" : "hover:bg-bg2"
-              }`}
+              className="group flex flex-col items-center gap-2 focus:outline-none bg-transparent"
             >
-              <span className="text-xs font-medium tabular-nums text-text_primary">
-                {day.count}
-              </span>
-
               <div
-                className="w-full flex items-end justify-center rounded-md bg-bg0 px-1 pt-2"
-                style={{ height: `${TRACK_HEIGHT_PX + 8}px` }}
+                className="w-full flex flex-col items-center justify-end gap-1.5"
+                style={{ height: `${MAX_BAR_HEIGHT_PX + 24}px` }}
               >
-                <div
-                  className="w-full max-w-[26px] rounded-t-md transition-all duration-300 ease-out"
-                  style={barStyle}
-                />
+                <span
+                  className={`text-xs tabular-nums ${
+                    day.count > 0
+                      ? "font-semibold text-text_primary"
+                      : "text-text_muted"
+                  }`}
+                >
+                  {day.count}
+                </span>
+
+                {day.count > 0 && (
+                  <div
+                    className="w-full max-w-[28px] rounded-t-md transition-all duration-300 ease-out"
+                    style={{
+                      height: `${barHeightPx}px`,
+                      backgroundColor: isToday
+                        ? "var(--accent)"
+                        : "var(--success)",
+                      opacity: isSelected ? 1 : 0.85,
+                    }}
+                  />
+                )}
               </div>
 
               <span
-                className={`text-[11px] leading-tight truncate max-w-full ${
-                  isToday
+                className={`text-[11px] leading-tight truncate max-w-full transition-colors ${
+                  isSelected || isToday
                     ? "font-semibold text-text_primary"
-                    : "text-text_muted"
+                    : "text-text_muted group-hover:text-text_primary"
                 }`}
               >
                 {day.dayLabel}
