@@ -5,6 +5,7 @@ import connectDB from "@/lib/db";
 import getUserModel from "@/models/Users";
 
 import { NextRequest, NextResponse } from "next/server";
+import { getBaseUrl } from "@/lib/google/config";
 
 export async function POST(req: NextRequest) {
   try {
@@ -71,7 +72,7 @@ export async function POST(req: NextRequest) {
       }
     );
 
-    const verificationUrl = `${process.env.NEXT_PUBLIC_BASE_URL}/verify-email?token=${verificationToken}`;
+    const verificationUrl = `${getBaseUrl(req.nextUrl.origin)}/verify-email?token=${verificationToken}`;
 
     await sendEmail(
       newUser.email,
