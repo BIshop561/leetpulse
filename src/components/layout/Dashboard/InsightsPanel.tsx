@@ -79,7 +79,7 @@ export default function InsightsPanel({
                 return (
                   <div
                     key={seg.key}
-                    className="flex flex-col gap-0.5 rounded-lg bg-bg0/50 px-3 py-2 border border-border/60"
+                    className="flex flex-col gap-0.5 rounded-lg bg-bg0 px-3 py-2 border border-border"
                   >
                     <div className="flex items-center gap-1.5 text-xs text-text_muted">
                       <span

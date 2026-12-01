@@ -7,6 +7,8 @@ type Props = {
   forecast: ForecastDay[];
 };
 
+const TRACK_HEIGHT_PX = 104;
+
 export default function SevenDayForecast({ forecast }: Props) {
   const [activeIndex, setActiveIndex] = useState<number>(0);
 
@@ -30,7 +32,7 @@ export default function SevenDayForecast({ forecast }: Props) {
         </div>
 
         {selectedDay && (
-          <div className="text-xs tabular-nums text-text_muted bg-bg2/70 px-2.5 py-1 rounded-md">
+          <div className="text-xs tabular-nums text-text_muted bg-bg2 px-2.5 py-1 rounded-md">
             <span className="font-medium text-text_primary">
               {selectedDay.dayLabel} ({selectedDay.shortDate}):
             </span>{" "}
@@ -42,20 +44,26 @@ export default function SevenDayForecast({ forecast }: Props) {
         )}
       </div>
 
-      <div className="grid grid-cols-7 gap-2 sm:gap-3 items-end h-40 pt-4">
+      <div className="grid grid-cols-7 gap-1.5 sm:gap-3 pt-2">
         {forecast.map((day, idx) => {
-          const heightPercent =
+          const barHeightPx =
             day.count === 0
-              ? 6
-              : Math.max(16, Math.round((day.count / maxCount) * 100));
+              ? 8
+              : Math.max(18, Math.round((day.count / maxCount) * TRACK_HEIGHT_PX));
           const isToday = idx === 0;
           const isSelected = idx === activeIndex;
 
-          let barColor = "bg-text_muted/40 group-hover:bg-text_muted/70";
+          let barStyle: React.CSSProperties = {
+            height: `${barHeightPx}px`,
+            backgroundColor: "var(--text-muted)",
+            opacity: 0.35,
+          };
+
           if (day.count > 0) {
-            barColor = isToday
-              ? "bg-accent"
-              : "bg-success/80 group-hover:bg-success";
+            barStyle = {
+              height: `${barHeightPx}px`,
+              backgroundColor: isToday ? "var(--accent)" : "var(--success)",
+            };
           }
 
           return (
@@ -67,23 +75,26 @@ export default function SevenDayForecast({ forecast }: Props) {
               onFocus={() => setActiveIndex(idx)}
               onClick={() => setActiveIndex(idx)}
               aria-label={`${day.dayLabel} ${day.shortDate}: ${day.count} reviews due`}
-              className={`group flex flex-col items-center justify-end h-full gap-2 rounded-lg p-1.5 transition-colors focus:outline-none ${
-                isSelected ? "bg-bg2/60" : "hover:bg-bg2/40"
+              className={`group flex flex-col items-center gap-2 rounded-lg p-1.5 transition-colors focus:outline-none ${
+                isSelected ? "bg-bg2" : "hover:bg-bg2"
               }`}
             >
               <span className="text-xs font-medium tabular-nums text-text_primary">
                 {day.count}
               </span>
 
-              <div className="w-full flex-1 flex items-end justify-center">
+              <div
+                className="w-full flex items-end justify-center rounded-md bg-bg0 px-1 pt-2"
+                style={{ height: `${TRACK_HEIGHT_PX + 8}px` }}
+              >
                 <div
-                  className={`w-full max-w-[28px] rounded-t-md transition-all duration-300 ease-out ${barColor}`}
-                  style={{ height: `${heightPercent}%` }}
+                  className="w-full max-w-[26px] rounded-t-md transition-all duration-300 ease-out"
+                  style={barStyle}
                 />
               </div>
 
               <span
-                className={`text-[11px] leading-tight truncate ${
+                className={`text-[11px] leading-tight truncate max-w-full ${
                   isToday
                     ? "font-semibold text-text_primary"
                     : "text-text_muted"

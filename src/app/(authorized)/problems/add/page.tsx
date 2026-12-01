@@ -145,7 +145,7 @@ export default function AddQuestion() {
                   className={`px-2.5 py-1 rounded-md text-xs transition-colors ${
                     selected
                       ? "bg-accent text-text_contrast font-medium"
-                      : "bg-bg2/70 text-text_muted hover:text-text_primary"
+                      : "bg-bg2 text-text_muted hover:text-text_primary"
                   }`}
                 >
                   {selected ? `✓ ${tag}` : `+ ${tag}`}

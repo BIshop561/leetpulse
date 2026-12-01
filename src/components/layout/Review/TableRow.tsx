@@ -27,7 +27,7 @@ export default function TableRow({
   rawDueDate,
   slug,
 }: Props) {
-  const bgColor = idx % 2 === 0 ? "bg-bg2/60" : "";
+  const bgColor = idx % 2 === 0 ? "bg-bg2" : "";
   const status = getDueStatus(rawDueDate ?? dueDate);
   const displayDate = rawDueDate ? formatUtcDate(rawDueDate) : dueDate;
 

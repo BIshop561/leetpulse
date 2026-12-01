@@ -165,7 +165,7 @@ export default function DashboardClient() {
       {summary.inQueue === 0 && (
         <section
           aria-label="Getting started"
-          className="rounded-xl border border-dashed border-border bg-bg1/70 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          className="rounded-xl border border-dashed border-border bg-bg1 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
         >
           <div className="flex flex-col gap-1">
             <h2 className="text-sm font-semibold text-text_primary">
@@ -289,7 +289,7 @@ function SummaryMetricCard({
   return (
     <Link
       href={href}
-      className="group rounded-xl border border-border bg-bg1 p-4 flex flex-col justify-between gap-2 hover:bg-bg2/50 transition-colors"
+      className="group rounded-xl border border-border bg-bg1 p-4 flex flex-col justify-between gap-2 hover:bg-bg2 transition-colors"
     >
       <span className="text-xs font-medium text-text_muted group-hover:text-text_primary transition-colors">
         {label}

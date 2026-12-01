@@ -18,7 +18,10 @@ export default function MobileNavbar() {
   const pathname = usePathname();
 
   return (
-    <div className="sm:hidden fixed bottom-0 left-0 w-full bg-bg0/95 backdrop-blur-md border-t border-border flex justify-around items-center py-2 px-2 z-50">
+    <nav
+      aria-label="Mobile navigation"
+      className="sm:hidden fixed bottom-0 left-0 right-0 w-full bg-bg0 border-t border-border flex justify-around items-center py-2 px-2 z-50"
+    >
       {MOBILE_LINKS.map(({ href, label, Icon }) => {
         const active = pathname === href;
         return (
@@ -36,6 +39,6 @@ export default function MobileNavbar() {
           </Link>
         );
       })}
-    </div>
+    </nav>
   );
 }

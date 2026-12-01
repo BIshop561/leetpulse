@@ -128,7 +128,7 @@ export default function ReviewQueue() {
           {[0, 1, 2, 3, 4].map((idx) => (
             <div
               key={idx}
-              className="h-11 rounded-lg bg-bg2/70 animate-pulse"
+              className="h-11 rounded-lg bg-bg2 animate-pulse"
             />
           ))}
         </div>

@@ -56,7 +56,7 @@ export default function AccuracyTrendChart({ trend }: Props) {
         </div>
 
         {activePoint && (
-          <div className="text-xs tabular-nums text-text_muted bg-bg2/70 px-2.5 py-1 rounded-md">
+          <div className="text-xs tabular-nums text-text_muted bg-bg2 px-2.5 py-1 rounded-md">
             <span className="font-medium text-text_primary">
               {activePoint.label}:
             </span>{" "}

@@ -92,7 +92,7 @@ function ChangelogGroup({ label, items }: { label: string; items: string[] }) {
       <h4 className="text-xs font-semibold uppercase tracking-wider text-text_muted">
         {label}
       </h4>
-      <ul className="flex flex-col gap-1 text-sm text-text_primary/90">
+      <ul className="flex flex-col gap-1 text-sm text-text_primary">
         {items.map((item, idx) => (
           <li key={idx} className="list-disc list-inside text-xs sm:text-sm">
             {item}

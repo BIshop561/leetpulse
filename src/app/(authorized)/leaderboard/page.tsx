@@ -76,7 +76,7 @@ export default function Leaderboard() {
           {[0, 1, 2, 3, 4].map((idx) => (
             <div
               key={idx}
-              className="h-10 rounded-lg bg-bg2/70 animate-pulse"
+              className="h-10 rounded-lg bg-bg2 animate-pulse"
             />
           ))}
         </div>
